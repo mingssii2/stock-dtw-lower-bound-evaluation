@@ -85,14 +85,20 @@ Expanding the dataset to 20 US/Thai stocks is a dataset robustness improvement, 
 - Runtime overhead of lower bounds is treated as part of the evaluation.
 - Constrained DTW is kept consistent with the LB_Keogh envelope.
 - LB_Keogh directionality motivates the two-way cascade used in the implementation.
+- `LB_New` is tested as a separate extension to evaluate whether a tighter bound is worth the runtime overhead.
+- Cascading + early abandoning on-the-fly is tested as a separate extension by using `LB_Kim` before `LB_Keogh` to reduce lower-bound screening runtime.
 
 ## What This Project Does Not Use
 
 - It does not implement the PDTW plugin from the paper.
-- It does not add out-of-scope lower bounds such as LB_New, LB_Petitjean, or LB_Webb.
+- It does not add `LB_New`, `LB_Petitjean`, or `LB_Webb` to the main v1 schema.
 - It does not use the UCR classification benchmark.
 - It does not run a large parameter search.
 - It does not turn the project into forecasting or trading.
+
+Note: after the locked v1 pipeline was completed, `LB_New` was added as an analysis-only extension under `outputs/extensions/`. It is still not treated as a main v1 lower-bound method because the locked scope remains `lb_kim` and `lb_keogh`.
+
+A second useful extension is `LB_Keogh EA`, which applies the paper's early-abandoning insight while preserving exact top-k retrieval. The sample results suggest that it reduces runtime more effectively than `LB_New` and gives a clearer algorithmic optimization story.
 
 ## Why This Is Appropriate for the Final Project
 

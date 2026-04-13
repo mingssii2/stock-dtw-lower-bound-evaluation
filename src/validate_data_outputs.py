@@ -18,6 +18,7 @@ TEMPLATE_BY_OUTPUT = {
     "data_manifest_v1.csv": "data_manifest_template.csv",
     "window_manifest_v1.csv": "window_manifest_template.csv",
 }
+SCHEMA_DIR = "schemas"
 
 
 def read_header(path: Path) -> list[str]:
@@ -28,7 +29,7 @@ def read_header(path: Path) -> list[str]:
 def validate_schema(root: Path, data_dir: Path) -> None:
     for output_name, template_name in TEMPLATE_BY_OUTPUT.items():
         output_path = data_dir / output_name
-        template_path = root / template_name
+        template_path = root / SCHEMA_DIR / template_name
         if not output_path.exists():
             raise FileNotFoundError(f"Missing output file: {output_path}")
         if read_header(output_path) != read_header(template_path):

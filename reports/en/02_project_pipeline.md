@@ -27,11 +27,11 @@ Responsibilities:
 Inputs:
 
 - `config.yaml`
-- `prices_raw_template.csv`
-- `prices_features_template.csv`
-- `windows_template.csv`
-- `data_manifest_template.csv`
-- `window_manifest_template.csv`
+- `schemas/prices_raw_template.csv`
+- `schemas/prices_features_template.csv`
+- `schemas/windows_template.csv`
+- `schemas/data_manifest_template.csv`
+- `schemas/window_manifest_template.csv`
 - Yahoo Finance data through `yfinance`
 - 20-ticker universe in `config.yaml`
 
@@ -76,11 +76,11 @@ Responsibilities:
 Inputs:
 
 - `data/windows_v1.csv`
-- `query_results_template.csv`
-- `method_summary_template.csv`
-- `window_length_summary_template.csv`
-- `representation_summary_template.csv`
-- `case_study_manifest_template.csv`
+- `schemas/query_results_template.csv`
+- `schemas/method_summary_template.csv`
+- `schemas/window_length_summary_template.csv`
+- `schemas/representation_summary_template.csv`
+- `schemas/case_study_manifest_template.csv`
 - `config.yaml`
 
 Outputs:
@@ -122,6 +122,12 @@ Main metrics:
 
 The analysis stage should not change the main schemas and should not rerun data ingestion unless validation requires it.
 
+Runtime tradeoff helper script:
+
+```powershell
+python src/runtime_tradeoff_analysis.py
+```
+
 Main inputs:
 
 - `outputs/method_summary_v1.csv`
@@ -129,14 +135,24 @@ Main inputs:
 - `outputs/representation_summary_v1.csv`
 - `outputs/query_results_v1.csv`
 - `outputs/case_study_manifest_v1.csv`
+- `outputs/analysis/runtime_tradeoff_summary_v1.csv`
+- `outputs/analysis/query_runtime_winner_counts_v1.csv`
 
 Expected analysis outputs:
 
 - Summary tables for the final report and slides
 - Charts comparing runtime, pruning rate, efficiency score, and lower-bound tightness
+- Tables identifying the fastest overall method and query-level runtime winners
 - Case-study narratives for selected queries
 - Conclusions about which lower bound works best for each representation and window length
 - Market coverage discussion, such as US vs TH, using the `market` column from data/windows
+
+Runtime tradeoff analysis:
+
+- `runtime_tradeoff_summary_v1.csv` answers which method is fastest by wall-clock runtime for each representation/window length.
+- `query_runtime_winner_counts_v1.csv` counts how often each method wins at the query level.
+- Speedup greater than `1.0` means faster than `full_dtw`; speedup below `1.0` means slower than the baseline.
+- This is analysis-only and separates "prunes many candidates" from "fastest overall".
 
 Analysis-only diagnostic that can be added without changing the main schema:
 
@@ -144,11 +160,28 @@ Analysis-only diagnostic that can be added without changing the main schema:
 - Measure how much the two-way cascade improves tightness and pruning over the one-way bound.
 - Store the diagnostic output separately from the main v1 outputs.
 
+Experimental lower-bound extension:
+
+```powershell
+python src/lb_extension_experiment.py
+python src/lb_keogh_ea_experiment.py
+```
+
+These extensions evaluate paper-inspired ideas as analysis-only methods and write:
+
+- `outputs/extensions/lb_new_query_results_v1.csv`
+- `outputs/extensions/lb_new_summary_v1.csv`
+- `outputs/extensions/lb_keogh_ea_query_results_v1.csv`
+- `outputs/extensions/lb_keogh_ea_summary_v1.csv`
+
+These files are not part of the locked v1 output schema and should only be used as an appendix or extension experiment.
+
 ## Readiness Commands
 
 ```powershell
-python -m py_compile src/data_pipeline.py src/evaluation_pipeline.py src/validate_data_outputs.py
+python -m py_compile src/data_pipeline.py src/evaluation_pipeline.py src/validate_data_outputs.py src/runtime_tradeoff_analysis.py
 python src/validate_data_outputs.py
 python src/evaluation_pipeline.py --query-limit-per-group 2 --output-dir outputs_smoke
 python src/evaluation_pipeline.py
+python src/runtime_tradeoff_analysis.py
 ```

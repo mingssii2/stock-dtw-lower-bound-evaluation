@@ -32,6 +32,7 @@ METHOD_SUMMARY_TEMPLATE = "method_summary_template.csv"
 WINDOW_LENGTH_SUMMARY_TEMPLATE = "window_length_summary_template.csv"
 REPRESENTATION_SUMMARY_TEMPLATE = "representation_summary_template.csv"
 CASE_STUDY_MANIFEST_TEMPLATE = "case_study_manifest_template.csv"
+SCHEMA_DIR = "schemas"
 
 INPUT_WINDOWS_FILE = "windows_v1.csv"
 OUTPUT_FILES = {
@@ -69,7 +70,7 @@ class QueryBaseline:
 
 
 def load_template_columns(root: Path, template_name: str) -> list[str]:
-    template_path = root / template_name
+    template_path = root / SCHEMA_DIR / template_name
     with template_path.open("r", newline="", encoding="utf-8") as handle:
         reader = csv.reader(handle)
         try:

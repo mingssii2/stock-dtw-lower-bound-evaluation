@@ -63,6 +63,45 @@ Use it to:
 - Verify that lower-bound methods match `full_dtw`.
 - Add diagnostics such as one-way vs two-way LB_Keogh.
 
+### `outputs/analysis/runtime_tradeoff_summary_v1.csv`
+
+This analysis-only table is derived from `query_results_v1.csv`. It identifies the fastest method by wall-clock runtime, not just the method with the highest pruning rate.
+
+Important columns:
+
+- `fastest_method_by_mean`
+- `fastest_method_by_median`
+- `best_lower_bound_method_by_mean`
+- `best_lower_bound_pruning_rate`
+- `speedup_fastest_mean_vs_full_dtw`
+- `speedup_best_lb_mean_vs_full_dtw`
+- `runtime_interpretation`
+
+Use it to:
+
+- Answer which method is fastest overall for each representation/window length.
+- Separate "prunes many candidates" from "fastest in wall-clock time".
+- Explain cases where a lower bound prunes many candidates but still does not beat `full_dtw` runtime.
+- Compare `median` with `mean` to check sensitivity to cold-start or runtime outliers.
+
+### `outputs/analysis/query_runtime_winner_counts_v1.csv`
+
+This analysis-only table counts which method has the lowest runtime at the query level.
+
+Important columns:
+
+- `method`
+- `n_queries`
+- `n_query_wins`
+- `win_rate`
+- `median_winning_margin_ms`
+
+Use it to:
+
+- Build stacked or grouped bars showing how often each method wins.
+- Check whether average runtime is dominated by outliers.
+- Support a more nuanced fastest-overall-method discussion.
+
 ### `outputs/window_length_summary_v1.csv`
 
 Use this file to analyze results by window length.
@@ -154,6 +193,8 @@ Useful questions:
 - Grouped chart: `price_z` vs `ret_1d`
 - Grouped chart: US vs TH query market
 - Scatter plot: lower-bound tightness vs pruning rate
+- Grouped bar chart: fastest method by wall-clock runtime
+- Stacked or grouped bar chart: query-level runtime winner counts
 - Case-study plot: query series vs top candidate
 
 ## Interpretation Notes
@@ -164,6 +205,9 @@ Useful questions:
 - Higher `lb_tightness_mean` means the lower bound is closer to the true DTW distance.
 - Higher `efficiency_score` means the method gets more pruning per unit of lower-bound runtime.
 - If pruning is high but runtime does not improve, the lower-bound computation may be too expensive for this dataset size.
+- `speedup_fastest_mean_vs_full_dtw > 1` means the fastest method is faster than the baseline on average.
+- `speedup_best_lb_mean_vs_full_dtw < 1` means the fastest lower-bound method is still slower than `full_dtw`, even if it prunes candidates.
+- `fastest_method_by_mean` and `fastest_method_by_median` can differ when cold-start effects or runtime outliers are present.
 
 ## Cautions
 
@@ -171,3 +215,25 @@ Useful questions:
 - Do not compare this directly with forecasting models.
 - Do not change the main output schema to add diagnostics.
 - If a diagnostic is added, write it separately, for example `outputs/diagnostics/lb_keogh_one_way_vs_two_way_v1.csv`.
+
+## Experimental Extension: LB_New
+
+`src/lb_extension_experiment.py` writes analysis-only outputs to:
+
+- `outputs/extensions/lb_new_query_results_v1.csv`
+- `outputs/extensions/lb_new_summary_v1.csv`
+- `outputs/extensions/extension_method_comparison_v1.csv`
+
+Use these files to test whether a slightly tighter lower bound is worth the additional runtime overhead. On the 50-query-per-group sample, `lb_new` prunes slightly more than `lb_keogh` on the same queries, but it spends more time in lower-bound computation. This makes it useful as an appendix result supporting the paper's point that tightness and pruning must be interpreted together with runtime.
+
+## Experimental Extension: LB_Keogh Early Abandoning
+
+`src/lb_keogh_ea_experiment.py` writes analysis-only outputs to:
+
+- `outputs/extensions/lb_keogh_ea_query_results_v1.csv`
+- `outputs/extensions/lb_keogh_ea_summary_v1.csv`
+- `outputs/extensions/extension_method_comparison_v1.csv`
+
+This extension uses the paper's ideas of cascading lower bounds and early abandoning on-the-fly. It uses `LB_Kim` as a cheap cascade to order/prune candidates before computing `LB_Keogh`, and it stops LB_Keogh computation once the partial lower-bound distance exceeds the current top-k cutoff. All pruning still relies on valid lower bounds, so the top-k should match `full_dtw`.
+
+On the 50-query-per-group sample, `lb_keogh_ea` is more useful for analysis than `lb_new`: top-k agreement remains `1.0`, pruning stays close to `lb_keogh`, and average runtime on the same sample drops from about `101 ms` for `lb_keogh` to about `20 ms`. This provides good evidence that optimizing how a lower bound is used can be more valuable than adding a tighter but more expensive lower bound.

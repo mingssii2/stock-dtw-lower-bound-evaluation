@@ -63,6 +63,45 @@
 - verify ว่า lower-bound methods ยัง match `full_dtw`
 - สร้าง diagnostic เพิ่ม เช่น one-way vs two-way LB_Keogh
 
+### `outputs/analysis/runtime_tradeoff_summary_v1.csv`
+
+เป็นตาราง analysis-only ที่สร้างจาก `query_results_v1.csv` เพื่อดูว่า method ใดเร็วที่สุดจริงตาม wall-clock runtime ไม่ใช่ดูแค่ pruning rate
+
+คอลัมน์สำคัญ:
+
+- `fastest_method_by_mean`
+- `fastest_method_by_median`
+- `best_lower_bound_method_by_mean`
+- `best_lower_bound_pruning_rate`
+- `speedup_fastest_mean_vs_full_dtw`
+- `speedup_best_lb_mean_vs_full_dtw`
+- `runtime_interpretation`
+
+การใช้:
+
+- ตอบคำถามว่า fastest overall method คืออะไรในแต่ละ representation/window length
+- แยกข้อสรุป "prune ได้เยอะ" ออกจาก "เร็วที่สุดจริง"
+- อธิบายกรณีที่ lower bound prune ได้มากแต่ runtime ยังไม่ชนะ `full_dtw`
+- ใช้ `median` คู่กับ `mean` เพื่อดูความไวต่อ cold-start/outlier runtime
+
+### `outputs/analysis/query_runtime_winner_counts_v1.csv`
+
+เป็นตาราง analysis-only ที่นับระดับ query ว่า method ใด runtime ต่ำที่สุดบ่อยแค่ไหน
+
+คอลัมน์สำคัญ:
+
+- `method`
+- `n_queries`
+- `n_query_wins`
+- `win_rate`
+- `median_winning_margin_ms`
+
+การใช้:
+
+- ทำกราฟ stacked/grouped bar ว่าแต่ละ method ชนะกี่ query
+- ตรวจว่า average runtime ถูกครอบงำโดย outlier หรือไม่
+- ใช้ประกอบข้อสรุป fastest method overall ให้ละเอียดขึ้น
+
 ### `outputs/window_length_summary_v1.csv`
 
 ใช้ดูผลตาม window length
@@ -154,6 +193,8 @@ dataset ปัจจุบันมีหุ้น US 10 ตัวและห�
 - grouped chart: `price_z` vs `ret_1d`
 - grouped chart: US vs TH query market
 - scatter plot: bound tightness vs pruning rate
+- grouped bar chart: fastest method by wall-clock runtime
+- stacked/grouped bar chart: query-level runtime winner counts
 - case-study plot: query series เทียบกับ top candidate
 
 ## Interpretation Notes
@@ -164,6 +205,9 @@ dataset ปัจจุบันมีหุ้น US 10 ตัวและห�
 - `lb_tightness_mean` สูงแปลว่า lower bound ใกล้ DTW distance มากขึ้น
 - `efficiency_score` สูงแปลว่า pruning ต่อ lower-bound runtime คุ้มกว่า
 - ถ้า pruning สูงแต่ runtime ไม่ลด อาจแปลว่า lower-bound computation แพงเกินไปสำหรับ dataset ขนาดนี้
+- `speedup_fastest_mean_vs_full_dtw > 1` แปลว่า method ที่เร็วที่สุดเร็วกว่า baseline โดยเฉลี่ย
+- `speedup_best_lb_mean_vs_full_dtw < 1` แปลว่า lower bound ที่เร็วที่สุดยังช้ากว่า `full_dtw` แม้จะ prune ได้
+- `fastest_method_by_mean` และ `fastest_method_by_median` ต่างกันได้เมื่อมี cold-start หรือ outlier runtime
 
 ## ข้อควรระวัง
 
@@ -171,3 +215,25 @@ dataset ปัจจุบันมีหุ้น US 10 ตัวและห�
 - อย่าเปรียบเทียบกับ forecasting models เพราะงานนี้เป็น similarity search
 - อย่าแก้ output schema หลักเพื่อเพิ่ม diagnostic
 - ถ้าทำ diagnostic เพิ่ม ให้เขียนไฟล์แยก เช่น `outputs/diagnostics/lb_keogh_one_way_vs_two_way_v1.csv`
+
+## Experimental Extension: LB_New
+
+มีผลทดลองเสริมจาก `src/lb_extension_experiment.py` ที่เขียน output ไปที่:
+
+- `outputs/extensions/lb_new_query_results_v1.csv`
+- `outputs/extensions/lb_new_summary_v1.csv`
+- `outputs/extensions/extension_method_comparison_v1.csv`
+
+ใช้ไฟล์นี้เพื่อตอบคำถามเสริมว่า lower bound ที่ tight กว่า `lb_keogh` เล็กน้อยคุ้มกับ runtime overhead หรือไม่ ผล sample 50 queries/group ชี้ว่า `lb_new` ให้ pruning เฉลี่ยสูงกว่า `lb_keogh` เล็กน้อยบน query ชุดเดียวกัน แต่ใช้ lower-bound runtime มากกว่า จึงเหมาะเป็น appendix เพื่อสนับสนุนข้อสรุปจาก paper ว่า tightness/pruning ต้องดูคู่กับ runtime ไม่ใช่ดูตัวใดตัวหนึ่ง
+
+## Experimental Extension: LB_Keogh Early Abandoning
+
+มีผลทดลองเสริมจาก `src/lb_keogh_ea_experiment.py` ที่เขียน output ไปที่:
+
+- `outputs/extensions/lb_keogh_ea_query_results_v1.csv`
+- `outputs/extensions/lb_keogh_ea_summary_v1.csv`
+- `outputs/extensions/extension_method_comparison_v1.csv`
+
+extension นี้ใช้แนวคิดจาก paper เรื่อง cascading lower bounds และ early abandoning on-the-fly โดยใช้ `LB_Kim` เป็น cheap cascade เพื่อเรียง/prune candidate ก่อน แล้วคำนวณ `LB_Keogh` แบบหยุดกลางคันเมื่อ partial lower-bound distance เกิน top-k cutoff ปัจจุบัน การ prune ยังอิง lower bound ที่ถูกต้อง จึงควรให้ top-k ตรงกับ `full_dtw`
+
+ผล sample 50 queries/group ชี้ว่า `lb_keogh_ea` เหมาะกับ analysis มากกว่า `lb_new`: top-k agreement ยังเป็น `1.0`, pruning ใกล้กับ `lb_keogh`, แต่ runtime เฉลี่ยบน sample เดียวกันลดจากประมาณ `101 ms` ของ `lb_keogh` เหลือประมาณ `20 ms` จึงเป็น evidence ที่ดีว่าการ optimize วิธีใช้ lower bound อาจคุ้มกว่าการเพิ่ม lower bound ที่ tight แต่แพงกว่า

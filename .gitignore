@@ -28,8 +28,18 @@ data/raw/*.csv
 data/features/*.csv
 data/windows/*.csv
 data/manifests/*.csv
-outputs/
+outputs/*
+!outputs/README.md
+!outputs/analysis/
+outputs/analysis/*
+!outputs/analysis/README.md
+!outputs/extensions/
+outputs/extensions/*
+!outputs/extensions/README.md
 outputs_*/
+artifacts/*
+!artifacts/README.md
 
 # Local reference papers, assignment briefs, and generated exports
 *.pdf
+!references/README.md

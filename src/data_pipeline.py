@@ -2,7 +2,7 @@
 
 This script downloads Yahoo Finance data, creates feature and rolling-window
 tables, writes data manifests, and validates every CSV header against the
-locked template files in the repository root.
+locked template files in the repository schemas directory.
 """
 
 from __future__ import annotations
@@ -35,6 +35,7 @@ DEFAULT_TICKERS = [
     "NVDA",
 ]
 
+SCHEMA_DIR = "schemas"
 RAW_TEMPLATE = "prices_raw_template.csv"
 FEATURES_TEMPLATE = "prices_features_template.csv"
 WINDOWS_TEMPLATE = "windows_template.csv"
@@ -116,7 +117,7 @@ def utc_timestamp() -> str:
 
 
 def load_template_columns(root: Path, template_name: str) -> list[str]:
-    template_path = root / template_name
+    template_path = root / SCHEMA_DIR / template_name
     with template_path.open("r", newline="", encoding="utf-8") as handle:
         reader = csv.reader(handle)
         try:

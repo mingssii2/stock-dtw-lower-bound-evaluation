@@ -50,6 +50,13 @@ Run the evaluation:
 python src/evaluation_pipeline.py
 ```
 
+Run the paper-inspired analysis extensions:
+
+```powershell
+python src/lb_extension_experiment.py
+python src/lb_keogh_ea_experiment.py
+```
+
 ## Smoke Test
 
 For a short validation of the evaluation path:
@@ -68,6 +75,8 @@ Generated CSVs are not tracked in Git:
 - `outputs/`
 - `outputs_*/`
 
+The repository keeps README files in `data/`, `outputs/`, and `outputs/extensions/` so the generated artifact layout remains visible on GitHub.
+
 This avoids committing large, time-sensitive, or API-derived artifacts. If a run must be archived, store the generated CSVs in external storage and record:
 
 - run date and time
@@ -78,4 +87,4 @@ This avoids committing large, time-sensitive, or API-derived artifacts. If a run
 
 ## Schema Control
 
-The schema contract is defined by `data_output_schema_templates.md` and the `*_template.csv` files. Any schema change must update the relevant template and documentation in the same change.
+The schema contract is defined by `schemas/data_output_schema_templates.md` and the `schemas/*_template.csv` files. Any schema change must update the relevant template and documentation in the same change.

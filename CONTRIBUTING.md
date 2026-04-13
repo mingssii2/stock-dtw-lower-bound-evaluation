@@ -6,11 +6,11 @@ This project is a reproducible research codebase. Keep changes small, documented
 
 Read these files first:
 
-1. `PRD_v2.md`
-2. `Plan_v2.md`
+1. `docs/PRD_v2.md`
+2. `docs/Plan_v2.md`
 3. `config.yaml`
-4. `data_output_schema_templates.md`
-5. `starter_readme.md`
+4. `schemas/data_output_schema_templates.md`
+5. `docs/starter_readme.md`
 6. `AGENTS.md`
 
 ## Change Rules

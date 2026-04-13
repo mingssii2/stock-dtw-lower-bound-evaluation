@@ -27,11 +27,11 @@ python src/data_pipeline.py
 Input:
 
 - `config.yaml`
-- `prices_raw_template.csv`
-- `prices_features_template.csv`
-- `windows_template.csv`
-- `data_manifest_template.csv`
-- `window_manifest_template.csv`
+- `schemas/prices_raw_template.csv`
+- `schemas/prices_features_template.csv`
+- `schemas/windows_template.csv`
+- `schemas/data_manifest_template.csv`
+- `schemas/window_manifest_template.csv`
 - Yahoo Finance data ผ่าน `yfinance`
 - ticker universe 20 ตัวใน `config.yaml`
 
@@ -76,11 +76,11 @@ python src/evaluation_pipeline.py
 Input:
 
 - `data/windows_v1.csv`
-- `query_results_template.csv`
-- `method_summary_template.csv`
-- `window_length_summary_template.csv`
-- `representation_summary_template.csv`
-- `case_study_manifest_template.csv`
+- `schemas/query_results_template.csv`
+- `schemas/method_summary_template.csv`
+- `schemas/window_length_summary_template.csv`
+- `schemas/representation_summary_template.csv`
+- `schemas/case_study_manifest_template.csv`
 - `config.yaml`
 
 Output:
@@ -122,6 +122,12 @@ Metrics หลัก:
 
 Analysis ไม่ควรเปลี่ยน schema หลัก และไม่ควร rerun data ingestion ถ้าไม่จำเป็น
 
+Script เสริมสำหรับ runtime tradeoff:
+
+```powershell
+python src/runtime_tradeoff_analysis.py
+```
+
 Input หลัก:
 
 - `outputs/method_summary_v1.csv`
@@ -129,14 +135,24 @@ Input หลัก:
 - `outputs/representation_summary_v1.csv`
 - `outputs/query_results_v1.csv`
 - `outputs/case_study_manifest_v1.csv`
+- `outputs/analysis/runtime_tradeoff_summary_v1.csv`
+- `outputs/analysis/query_runtime_winner_counts_v1.csv`
 
 Output ที่คาดหวัง:
 
 - ตารางสรุปสำหรับ report/slides
 - กราฟเปรียบเทียบ runtime, pruning rate, efficiency score, และ lower-bound tightness
+- ตาราง fastest overall method และ query-level runtime winner
 - case-study narratives ที่อธิบาย query ตัวอย่าง
 - ข้อสรุปว่า lower bound ใดเหมาะกับ representation/window length แบบใด
 - market coverage discussion เช่น US vs TH โดยใช้ `market` column จาก data/windows
+
+Runtime tradeoff analysis:
+
+- `runtime_tradeoff_summary_v1.csv` ใช้ตอบว่า method ใดเร็วที่สุดจริงตาม wall-clock runtime ในแต่ละ representation/window length
+- `query_runtime_winner_counts_v1.csv` ใช้นับว่าแต่ละ method ชนะ runtime ระดับ query บ่อยแค่ไหน
+- speedup ที่มากกว่า `1.0` แปลว่าเร็วกกว่า `full_dtw`; ถ้าน้อยกว่า `1.0` แปลว่าช้ากว่า baseline
+- metric นี้เป็น analysis-only เพื่อแยกประเด็น "prune ได้มาก" ออกจาก "เร็วที่สุดจริง"
 
 Analysis-only diagnostic ที่เพิ่มได้โดยไม่เปลี่ยน main schema:
 
@@ -144,11 +160,28 @@ Analysis-only diagnostic ที่เพิ่มได้โดยไม่เ�
 - ตรวจว่า two-way cascade เพิ่ม tightness/pruning เท่าไรเมื่อเทียบกับ one-way
 - เก็บผลในไฟล์ diagnostic แยก ไม่ปนกับ output schema หลัก
 
+Experimental lower-bound extension:
+
+```powershell
+python src/lb_extension_experiment.py
+python src/lb_keogh_ea_experiment.py
+```
+
+extensions เหล่านี้ประเมินแนวคิดจาก paper แบบ analysis-only และเขียนผลไปที่:
+
+- `outputs/extensions/lb_new_query_results_v1.csv`
+- `outputs/extensions/lb_new_summary_v1.csv`
+- `outputs/extensions/lb_keogh_ea_query_results_v1.csv`
+- `outputs/extensions/lb_keogh_ea_summary_v1.csv`
+
+ผลนี้ไม่ใช่ output schema หลักของ v1 และไม่ควรนำไปปนกับ `method_summary_v1.csv` เว้นแต่จะอธิบายชัดว่าเป็น appendix/extension experiment
+
 ## คำสั่งตรวจความพร้อม
 
 ```powershell
-python -m py_compile src/data_pipeline.py src/evaluation_pipeline.py src/validate_data_outputs.py
+python -m py_compile src/data_pipeline.py src/evaluation_pipeline.py src/validate_data_outputs.py src/runtime_tradeoff_analysis.py
 python src/validate_data_outputs.py
 python src/evaluation_pipeline.py --query-limit-per-group 2 --output-dir outputs_smoke
 python src/evaluation_pipeline.py
+python src/runtime_tradeoff_analysis.py
 ```

@@ -85,14 +85,20 @@ Yuqi Luo, Zhiyu Gong, Renqing He, Liming Yang, Xiaochun Yang, Haibin Yuan, and X
 - ให้ความสำคัญกับ runtime overhead ของ lower bound
 - ใช้ constrained DTW ให้สอดคล้องกับ LB_Keogh envelope
 - ใช้แนวคิดว่า LB_Keogh มีทิศทาง จึงเพิ่ม two-way cascade เป็น improvement ที่ยังอยู่ใน scope
+- ทดลอง `LB_New` เป็น extension แยก เพื่อดูว่า lower bound ที่ tight ขึ้นคุ้มกับ runtime overhead หรือไม่
+- ทดลอง cascading + early abandoning on-the-fly เป็น extension แยก โดยใช้ `LB_Kim` ก่อน `LB_Keogh` เพื่อลด runtime ของ lower-bound screening
 
 ## ส่วนที่ไม่ได้ใช้
 
 - ไม่ implement PDTW plugin จาก paper
-- ไม่เพิ่ม lower bounds นอก scope เช่น LB_New, LB_Petitjean, LB_Webb
+- ไม่เพิ่ม `LB_New`, `LB_Petitjean`, หรือ `LB_Webb` เข้า main v1 schema
 - ไม่ใช้ UCR classification benchmark
 - ไม่ทำ parameter search ขนาดใหญ่
 - ไม่เปลี่ยนงานเป็น forecasting หรือ trading
+
+หมายเหตุ: หลังจาก v1 หลักเสร็จ มีการเพิ่ม `LB_New` เป็น analysis-only extension ใน `outputs/extensions/` แต่ยังไม่ถือเป็น lower bound หลักของ v1 เพราะ locked scope หลักยังคงเป็น `lb_kim` และ `lb_keogh`
+
+อีก extension ที่ควรใช้ใน analysis คือ `LB_Keogh EA` เพราะนำ insight จาก paper เรื่อง early abandoning มาใช้โดยยังรักษา exact top-k ได้ ผล sample ชี้ว่าลด runtime ได้มากกว่า `LB_New` และเล่าเชิง algorithmic optimization ได้ชัดเจนกว่า
 
 ## ทำไมการใช้ paper แบบนี้เหมาะกับ final project
 
