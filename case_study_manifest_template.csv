@@ -1,0 +1,1 @@
+query_id,query_window_id,query_ticker,query_market,representation,window_length,full_dtw_best_match_window_id,full_dtw_best_match_ticker,best_lb_method,best_lb_match_window_id,best_lb_match_ticker,reason_for_selection

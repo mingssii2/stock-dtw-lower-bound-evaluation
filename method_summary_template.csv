@@ -1,0 +1,1 @@
+method,representation,window_length,n_queries,avg_runtime_ms,median_runtime_ms,avg_pruning_rate,avg_top1_agreement,avg_topk_overlap,avg_lb_runtime_ms,avg_dtw_runtime_after_pruning_ms,avg_lb_tightness,efficiency_score

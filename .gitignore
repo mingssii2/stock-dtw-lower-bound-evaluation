@@ -1,0 +1,35 @@
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+*.pyc
+
+# Local machine files
+.DS_Store
+Thumbs.db
+
+# Secrets and local runtime configuration
+.env
+.env.*
+!.env.example
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+
+# Generated data and evaluation artifacts
+data/*.csv
+data/raw/*.csv
+data/features/*.csv
+data/windows/*.csv
+data/manifests/*.csv
+outputs/
+outputs_*/
+
+# Local reference papers, assignment briefs, and generated exports
+*.pdf

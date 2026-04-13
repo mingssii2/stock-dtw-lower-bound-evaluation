@@ -1,0 +1,1 @@
+window_id,ticker,market,representation,window_length,start_date,end_date,start_idx,end_idx,split_role,series_json,n_points,volatility_20d,trend_strength

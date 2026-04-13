@@ -1,0 +1,1 @@
+window_length,representation,method,avg_runtime_ms,avg_pruning_rate,avg_top1_agreement,avg_topk_overlap,efficiency_score

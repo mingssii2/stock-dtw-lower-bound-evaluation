@@ -1,0 +1,91 @@
+project:
+  title: "Comparing the Effectiveness of Lower Bound Methods for Similarity Search in Stock Time Series"
+  version: "v1"
+
+scope:
+  primary_representation: "price_z"
+  secondary_representation: "ret_1d"
+  baseline_method: "full_dtw"
+  lower_bounds:
+    - "lb_kim"
+    - "lb_keogh"
+  originality:
+    primary: "efficiency_score"
+    optional_extension: "adaptive_selector"
+
+data:
+  source: "yfinance"
+  auto_adjust: false
+  interval: "1d"
+  lookback_years: 5
+  min_history_days: 900
+  ticker_universe:
+    - symbol: "AAPL"
+      market: "US"
+      currency: "USD"
+    - symbol: "AMZN"
+      market: "US"
+      currency: "USD"
+    - symbol: "GOOGL"
+      market: "US"
+      currency: "USD"
+    - symbol: "JNJ"
+      market: "US"
+      currency: "USD"
+    - symbol: "JPM"
+      market: "US"
+      currency: "USD"
+    - symbol: "META"
+      market: "US"
+      currency: "USD"
+    - symbol: "MSFT"
+      market: "US"
+      currency: "USD"
+    - symbol: "NVDA"
+      market: "US"
+      currency: "USD"
+    - symbol: "PG"
+      market: "US"
+      currency: "USD"
+    - symbol: "XOM"
+      market: "US"
+      currency: "USD"
+    - symbol: "PTT.BK"
+      market: "TH"
+      currency: "THB"
+    - symbol: "PTTEP.BK"
+      market: "TH"
+      currency: "THB"
+    - symbol: "AOT.BK"
+      market: "TH"
+      currency: "THB"
+    - symbol: "CPALL.BK"
+      market: "TH"
+      currency: "THB"
+    - symbol: "ADVANC.BK"
+      market: "TH"
+      currency: "THB"
+    - symbol: "KBANK.BK"
+      market: "TH"
+      currency: "THB"
+    - symbol: "BBL.BK"
+      market: "TH"
+      currency: "THB"
+    - symbol: "BDMS.BK"
+      market: "TH"
+      currency: "THB"
+    - symbol: "SCC.BK"
+      market: "TH"
+      currency: "THB"
+    - symbol: "DELTA.BK"
+      market: "TH"
+      currency: "THB"
+
+windows:
+  lengths:
+    - 20
+    - 40
+    - 60
+  trivial_match_rule:
+    exclude_exact_self_match: true
+    exclude_same_ticker_overlap_gt_fraction: 0.50
