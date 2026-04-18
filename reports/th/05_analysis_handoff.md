@@ -95,4 +95,5 @@ python src/evaluation_pipeline.py
 python src/lb_extension_experiment.py
 python src/lb_keogh_ea_experiment.py
 python src/runtime_tradeoff_analysis.py
+python src/build_extension_comparison.py
 ```

@@ -86,5 +86,6 @@ Read these only when more detail is needed:
 - Full pipeline: `reports/en/02_project_pipeline.md`
 - Detailed analysis guide: `reports/en/03_analysis_guide.md`
 - Theory and paper notes: `reports/en/04_theory_and_paper.md`
+- Results usage and real-world use cases: `reports/en/07_results_usage_and_use_cases.md`
 
 For starting analysis, this file is enough.

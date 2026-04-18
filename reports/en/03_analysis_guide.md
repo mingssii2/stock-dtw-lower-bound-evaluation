@@ -222,6 +222,9 @@ Useful questions:
 
 - `outputs/extensions/lb_new_query_results_v1.csv`
 - `outputs/extensions/lb_new_summary_v1.csv`
+
+The consolidated comparison table is built by `src/build_extension_comparison.py`, which writes:
+
 - `outputs/extensions/extension_method_comparison_v1.csv`
 
 Use these files to test whether a slightly tighter lower bound is worth the additional runtime overhead. On the 50-query-per-group sample, `lb_new` prunes slightly more than `lb_keogh` on the same queries, but it spends more time in lower-bound computation. This makes it useful as an appendix result supporting the paper's point that tightness and pruning must be interpreted together with runtime.
@@ -232,8 +235,7 @@ Use these files to test whether a slightly tighter lower bound is worth the addi
 
 - `outputs/extensions/lb_keogh_ea_query_results_v1.csv`
 - `outputs/extensions/lb_keogh_ea_summary_v1.csv`
-- `outputs/extensions/extension_method_comparison_v1.csv`
 
 This extension uses the paper's ideas of cascading lower bounds and early abandoning on-the-fly. It uses `LB_Kim` as a cheap cascade to order/prune candidates before computing `LB_Keogh`, and it stops LB_Keogh computation once the partial lower-bound distance exceeds the current top-k cutoff. All pruning still relies on valid lower bounds, so the top-k should match `full_dtw`.
 
-On the 50-query-per-group sample, `lb_keogh_ea` is more useful for analysis than `lb_new`: top-k agreement remains `1.0`, pruning stays close to `lb_keogh`, and average runtime on the same sample drops from about `101 ms` for `lb_keogh` to about `20 ms`. This provides good evidence that optimizing how a lower bound is used can be more valuable than adding a tighter but more expensive lower bound.
+On the 50-query-per-group sample, `lb_keogh_ea` is more useful for analysis than `lb_new`: top-k agreement remains `1.0`, pruning stays close to `lb_keogh`, and on `price_z` long windows (L40/L60) average runtime drops from about `23–33 ms` for `lb_keogh` to about `6–8 ms` (~4x faster). Note: the price_z L20 figure (103.92 ms) includes numba JIT cold-start; subsequent groups reflect the method's actual performance. This is good evidence that optimizing how a lower bound is used can be more valuable than adding a tighter but more expensive lower bound.

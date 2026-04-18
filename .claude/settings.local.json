@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -c \"import pypdf; reader = pypdf.PdfReader\\('references/paper1.pdf'\\); print\\(f'Pages: {len\\(reader.pages\\)}'\\); print\\('---PAGE 1---'\\); print\\(reader.pages[0].extract_text\\(\\)[:3500]\\)\")",
+      "Bash(python -c \"import pypdf; reader = pypdf.PdfReader\\('references/paper1.pdf'\\); [print\\(f'---PAGE {i+1}---'\\); print\\(reader.pages[i].extract_text\\(\\)[:3200]\\) for i in range\\(1, 5\\)]\")",
+      "Bash(python -c ' *)",
+      "Bash(python -c \"import yfinance, pandas, numpy, numba, yaml; print\\('all packages installed'\\); print\\('numba version:', numba.__version__\\); print\\('yfinance version:', yfinance.__version__\\)\")",
+      "Bash(python -m py_compile src/data_pipeline.py src/evaluation_pipeline.py src/validate_data_outputs.py src/lb_extension_experiment.py src/lb_keogh_ea_experiment.py src/runtime_tradeoff_analysis.py)",
+      "Bash(python src/data_pipeline.py)",
+      "Bash(python src/validate_data_outputs.py)",
+      "Bash(python src/evaluation_pipeline.py --query-limit-per-group 2 --output-dir outputs_smoke)",
+      "Bash(time python *)",
+      "Bash(python src/runtime_tradeoff_analysis.py)",
+      "Bash(tasklist)",
+      "Bash(python -m py_compile src/build_extension_comparison.py)",
+      "Bash(python src/build_extension_comparison.py)",
+      "Bash(python src/package_analysis_outputs.py)",
+      "Bash(python -m py_compile src/data_pipeline.py src/evaluation_pipeline.py src/validate_data_outputs.py src/lb_extension_experiment.py src/lb_keogh_ea_experiment.py src/runtime_tradeoff_analysis.py src/build_extension_comparison.py src/package_analysis_outputs.py)",
+      "Bash(python -m py_compile src/package_analysis_outputs.py)",
+      "Bash(python -c \"import zipfile; z = zipfile.ZipFile\\('artifacts/analysis_package_v1.zip'\\); [print\\(n\\) for n in z.namelist\\(\\)]\")"
+    ]
+  }
+}

@@ -9,7 +9,10 @@ Rebuild them with:
 ```powershell
 python src/lb_extension_experiment.py
 python src/lb_keogh_ea_experiment.py
+python src/build_extension_comparison.py
 ```
+
+`extension_method_comparison_v1.csv` is produced by `src/build_extension_comparison.py`, which joins `outputs/method_summary_v1.csv` with the two extension summaries above. Run the main evaluation pipeline and both extension scripts first.
 
 Expected generated files:
 

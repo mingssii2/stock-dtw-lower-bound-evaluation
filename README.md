@@ -87,10 +87,16 @@ Run the analysis-only runtime tradeoff summary:
 python src/runtime_tradeoff_analysis.py
 ```
 
+Build the consolidated extension comparison CSV (joins the main and paper-extension summaries):
+
+```powershell
+python src/build_extension_comparison.py
+```
+
 Validate the generated artifacts:
 
 ```powershell
-python -m py_compile src/data_pipeline.py src/evaluation_pipeline.py src/validate_data_outputs.py src/lb_extension_experiment.py src/lb_keogh_ea_experiment.py src/runtime_tradeoff_analysis.py
+python -m py_compile src/data_pipeline.py src/evaluation_pipeline.py src/validate_data_outputs.py src/lb_extension_experiment.py src/lb_keogh_ea_experiment.py src/runtime_tradeoff_analysis.py src/build_extension_comparison.py src/package_analysis_outputs.py
 python src/validate_data_outputs.py
 ```
 
@@ -161,6 +167,7 @@ The authoritative schema list is maintained in `schemas/data_output_schema_templ
 ```text
 .
 |-- src/
+|   |-- build_extension_comparison.py
 |   |-- data_pipeline.py
 |   |-- evaluation_pipeline.py
 |   |-- lb_extension_experiment.py
@@ -204,6 +211,8 @@ Thai:
 - `reports/th/03_analysis_guide.md`
 - `reports/th/04_theory_and_paper.md`
 - `reports/th/05_analysis_handoff.md`
+- `reports/th/06_actual_run_analysis.md`
+- `reports/th/07_results_usage_and_use_cases.md`
 
 English:
 
@@ -213,6 +222,7 @@ English:
 - `reports/en/03_analysis_guide.md`
 - `reports/en/04_theory_and_paper.md`
 - `reports/en/05_analysis_handoff.md`
+- `reports/en/07_results_usage_and_use_cases.md`
 
 ## Reproducibility Notes
 

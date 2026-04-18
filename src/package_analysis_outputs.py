@@ -33,6 +33,9 @@ REQUIRED_FILES = [
     Path("data/prices_features_v1.csv"),
     Path("reports/th/00_analysis_start_here.md"),
     Path("reports/en/00_analysis_start_here.md"),
+    Path("reports/th/06_actual_run_analysis.md"),
+    Path("reports/th/07_results_usage_and_use_cases.md"),
+    Path("reports/en/07_results_usage_and_use_cases.md"),
 ]
 
 OPTIONAL_EXTENSION_DETAIL_FILES = [

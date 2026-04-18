@@ -83,5 +83,7 @@ python src/package_analysis_outputs.py --include-extension-details
 - Pipeline ทั้งหมด: `reports/th/02_project_pipeline.md`
 - คู่มือ analysis แบบละเอียด: `reports/th/03_analysis_guide.md`
 - ทฤษฎีและ paper: `reports/th/04_theory_and_paper.md`
+- สรุปผลรันจริงพร้อมตัวอย่างเชิงปฏิบัติ: `reports/th/06_actual_run_analysis.md`
+- การใช้งานผลลัพธ์และ real-world use cases: `reports/th/07_results_usage_and_use_cases.md`
 
 แต่สำหรับเริ่ม analysis ให้ใช้ไฟล์นี้พอ

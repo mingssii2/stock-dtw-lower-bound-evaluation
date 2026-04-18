@@ -222,6 +222,9 @@ dataset ปัจจุบันมีหุ้น US 10 ตัวและห�
 
 - `outputs/extensions/lb_new_query_results_v1.csv`
 - `outputs/extensions/lb_new_summary_v1.csv`
+
+ตารางเปรียบเทียบแบบ consolidated สร้างด้วย `src/build_extension_comparison.py` ที่เขียน:
+
 - `outputs/extensions/extension_method_comparison_v1.csv`
 
 ใช้ไฟล์นี้เพื่อตอบคำถามเสริมว่า lower bound ที่ tight กว่า `lb_keogh` เล็กน้อยคุ้มกับ runtime overhead หรือไม่ ผล sample 50 queries/group ชี้ว่า `lb_new` ให้ pruning เฉลี่ยสูงกว่า `lb_keogh` เล็กน้อยบน query ชุดเดียวกัน แต่ใช้ lower-bound runtime มากกว่า จึงเหมาะเป็น appendix เพื่อสนับสนุนข้อสรุปจาก paper ว่า tightness/pruning ต้องดูคู่กับ runtime ไม่ใช่ดูตัวใดตัวหนึ่ง
@@ -232,8 +235,7 @@ dataset ปัจจุบันมีหุ้น US 10 ตัวและห�
 
 - `outputs/extensions/lb_keogh_ea_query_results_v1.csv`
 - `outputs/extensions/lb_keogh_ea_summary_v1.csv`
-- `outputs/extensions/extension_method_comparison_v1.csv`
 
 extension นี้ใช้แนวคิดจาก paper เรื่อง cascading lower bounds และ early abandoning on-the-fly โดยใช้ `LB_Kim` เป็น cheap cascade เพื่อเรียง/prune candidate ก่อน แล้วคำนวณ `LB_Keogh` แบบหยุดกลางคันเมื่อ partial lower-bound distance เกิน top-k cutoff ปัจจุบัน การ prune ยังอิง lower bound ที่ถูกต้อง จึงควรให้ top-k ตรงกับ `full_dtw`
 
-ผล sample 50 queries/group ชี้ว่า `lb_keogh_ea` เหมาะกับ analysis มากกว่า `lb_new`: top-k agreement ยังเป็น `1.0`, pruning ใกล้กับ `lb_keogh`, แต่ runtime เฉลี่ยบน sample เดียวกันลดจากประมาณ `101 ms` ของ `lb_keogh` เหลือประมาณ `20 ms` จึงเป็น evidence ที่ดีว่าการ optimize วิธีใช้ lower bound อาจคุ้มกว่าการเพิ่ม lower bound ที่ tight แต่แพงกว่า
+ผล sample 50 queries/group ชี้ว่า `lb_keogh_ea` เหมาะกับ analysis มากกว่า `lb_new`: top-k agreement ยังเป็น `1.0`, pruning ใกล้กับ `lb_keogh` และบน `price_z` window ยาว (L40/L60) runtime เฉลี่ยลดจากประมาณ `23–33 ms` ของ `lb_keogh` เหลือประมาณ `6–8 ms` (~4× เร็วกว่า) หมายเหตุ: ค่า runtime ที่ window ยาวแรกสุด (price_z L20 = 103.92 ms) รวม numba JIT cold-start การรันครั้งต่อไปจึงสะท้อน performance จริงของ method นี้ จึงเป็น evidence ที่ดีว่าการ optimize วิธีใช้ lower bound อาจคุ้มกว่าการเพิ่ม lower bound ที่ tight แต่แพงกว่า
