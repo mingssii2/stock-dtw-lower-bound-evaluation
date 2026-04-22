@@ -17,7 +17,27 @@
       "Bash(python src/package_analysis_outputs.py)",
       "Bash(python -m py_compile src/data_pipeline.py src/evaluation_pipeline.py src/validate_data_outputs.py src/lb_extension_experiment.py src/lb_keogh_ea_experiment.py src/runtime_tradeoff_analysis.py src/build_extension_comparison.py src/package_analysis_outputs.py)",
       "Bash(python -m py_compile src/package_analysis_outputs.py)",
-      "Bash(python -c \"import zipfile; z = zipfile.ZipFile\\('artifacts/analysis_package_v1.zip'\\); [print\\(n\\) for n in z.namelist\\(\\)]\")"
+      "Bash(python -c \"import zipfile; z = zipfile.ZipFile\\('artifacts/analysis_package_v1.zip'\\); [print\\(n\\) for n in z.namelist\\(\\)]\")",
+      "Bash(python -c \"import docx; print\\(docx.__version__\\)\")",
+      "Bash(python -c \"import matplotlib; print\\(matplotlib.__version__\\)\")",
+      "Bash(python -c \"import pandas; print\\(pandas.__version__\\)\")",
+      "Bash(python src/build_word_report.py)",
+      "Bash(python -c \"import numba, numpy, pandas; print\\('ok'\\)\")",
+      "Bash(python evaluation_pipeline.py)",
+      "Bash(tasklist //fi \"imagename eq python.exe\")",
+      "Bash(python -c \"import evaluation_pipeline; print\\('import ok'\\)\")",
+      "Bash(echo \"started pid=$!\")",
+      "Bash(tasklist //fi \"pid eq 816\")",
+      "Read(//d//**)",
+      "Bash(timeout 20 python evaluation_pipeline.py --query-limit-per-group 1)",
+      "Bash(echo \"exit=$?\")",
+      "Bash(python lb_extension_experiment.py)",
+      "Bash(echo \"lbnew exit=$?\")",
+      "Bash(python lb_keogh_ea_experiment.py)",
+      "Bash(echo \"lbea exit=$?\")",
+      "Bash(wmic process *)",
+      "Bash(python src/build_enhanced_figures.py)",
+      "Bash(python src/package_analysis_outputs.py --output artifacts/analysis_package_v2.zip --include-extension-details --include-figures)"
     ]
   }
 }
