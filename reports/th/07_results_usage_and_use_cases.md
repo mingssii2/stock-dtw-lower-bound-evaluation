@@ -8,7 +8,7 @@
 
 ในมุมวิศวกรรม โปรเจกต์นี้ส่งมอบ:
 
-1. **DTW similarity-search engine** ที่ correctness-checked แล้ว 300/300 queries (top-1/top-k ตรงกับ full_dtw)
+1. **DTW similarity-search engine** ที่ correctness-checked แล้วใน main run ปัจจุบัน 3,000/3,000 queries (top-1/top-k ตรงกับ full_dtw)
 2. **Benchmark ของ 5 วิธี** บน dataset เดียวกัน: `full_dtw`, `lb_kim`, `lb_keogh`, `lb_new`, `lb_keogh_ea`
 3. **Reproducible pipeline** (seed-locked, schema-locked) พร้อม zip สำหรับ analysis team
 4. **Decision rule** ว่าควรใช้ LB ตัวไหนในสถานการณ์ไหน (ดูหัวข้อ 4)
@@ -24,7 +24,7 @@
 | `method_summary_v1.csv` | "method ไหนเร็ว/prune ได้ดีในแต่ละ representation × length" | `lb_keogh` prune ~97% บน price_z L60 |
 | `query_results_v1.csv` | "ผลรายคิวรี + คำนวณ distribution / outlier" | ดู top-k ทั้ง 5 อันดับต่อ query ได้ |
 | `runtime_tradeoff_summary_v1.csv` | "fastest overall ตาม wall-clock runtime" | แยก "prune ได้เยอะ" ออกจาก "เร็วจริง" |
-| `query_runtime_winner_counts_v1.csv` | "method ไหนชนะกี่ query ใน 50" | ใช้ยืนยันว่า average ไม่โดน outlier ครอบงำ |
+| `query_runtime_winner_counts_v1.csv` | "method ไหนชนะกี่ query ใน 500 main-run queries ของแต่ละกลุ่ม" | ใช้ยืนยันว่า average ไม่โดน outlier ครอบงำ |
 | `case_study_manifest_v1.csv` | "เลือก query ไหนมาเล่าใน slides" | Query + top candidate ที่ lb_keogh prune ได้ดีและ match ตรง full_dtw |
 | `extension_method_comparison_v1.csv` | "appendix: paper extensions ปรับปรุงได้แค่ไหน" | `lb_keogh_ea` เร็วกว่า `lb_keogh` ~4× บน price_z L40/L60 |
 | `windows_v1.csv` | "plot series ของ window ได้จริง" | ใช้ `series_json` วาดกราฟ query vs candidate |

@@ -37,7 +37,8 @@ This is not a forecasting, trading, or deep-learning project. The focus is the t
 - The baseline is `full_dtw` (constrained, Sakoe–Chiba radius = 10% of window length).
 - The lower bounds are `lb_kim` and `lb_keogh` (cascaded two-way).
 - The main originality metric is `efficiency_score = avg_pruning_rate / max(avg_lb_runtime_ms, 1e-12)`.
-- Experiment size: 50 queries per group × 6 groups (representation × length) = 300 queries.
+- Current main-run size: 500 queries per group × 6 groups (representation × length) = 3,000 queries.
+- Appendix extension size: matched subset of 50 queries per group × 6 groups = 300 queries.
 - Paper-inspired extensions (analysis-only, kept separate from main v1): `lb_new` (row-minimum within band), `lb_keogh_ea` (LB_Kim cascade + LB_Keogh with early abandoning).
 
 ## Current Dataset
@@ -67,7 +68,7 @@ The current date range is `2021-04-12` to `2026-04-10`. The raw price output con
    - Checks invariants (z-score properties, date ordering, no duplicates).
 
 3. **Evaluation pipeline** (`src/evaluation_pipeline.py`):
-   - Samples 50 queries per group.
+   - Evaluates all available query windows per group in the current run (`500` per group, `3,000` total), unless a CLI query limit is provided.
    - For each query: runs `full_dtw` (baseline), `lb_kim` + DTW on residuals, `lb_keogh_cascade` + DTW on residuals.
    - Applies trivial-match filter.
    - Computes top-k.
@@ -76,9 +77,9 @@ The current date range is `2021-04-12` to `2026-04-10`. The raw price output con
    - Auto-selects case studies into `case_study_manifest_v1.csv`.
 
 4. **Extensions** (analysis-only):
-   - `src/lb_extension_experiment.py`: runs `lb_new` on the same query set.
-   - `src/lb_keogh_ea_experiment.py`: runs `lb_keogh_ea`.
-   - `src/build_extension_comparison.py`: joins main + extensions into one table.
+   - `src/lb_extension_experiment.py`: runs `lb_new` on a smaller appendix subset.
+   - `src/lb_keogh_ea_experiment.py`: runs `lb_keogh_ea` on the same appendix subset.
+   - `src/build_extension_comparison.py`: rebuilds a fair joined table by aligning the main methods to that matched subset before comparison.
    - `src/runtime_tradeoff_analysis.py`: creates `runtime_tradeoff_summary` and `query_runtime_winner_counts`.
 
 5. **Packaging**: `src/package_analysis_outputs.py` zips all deliverables for the analysis team.
@@ -91,8 +92,7 @@ The current date range is `2021-04-12` to `2026-04-10`. The raw price output con
 - `representations`, `window_lengths`
 - `dtw_band_fraction = 0.1` (10% Sakoe–Chiba radius)
 - `top_k = 5`
-- `query_sample_size_per_group = 50`
-- `random_seed` (reproducible query sampling)
+- Main evaluation currently uses all available query windows; appendix extension scripts default to a 50-query matched subset for practical runtime.
 
 ## Main Files
 
@@ -143,7 +143,7 @@ Extension outputs (appendix-only):
 
 ## Main Result Pattern
 
-The current run shows that both lower-bound methods preserve top-1 and top-k agreement with `full_dtw` for all 300 queries (`max_bound_violation = 0`). On average, `lb_keogh` prunes more candidates than `lb_kim`, but it has higher lower-bound runtime. `lb_kim` is looser but cheaper. The final interpretation should therefore compare pruning rate, runtime, bound tightness, and `efficiency_score` together. Adding Thai stocks improves dataset robustness and enables cross-market analysis without changing the main algorithms or schemas.
+The current main run shows that both lower-bound methods preserve top-1 and top-k agreement with `full_dtw` for all 3,000 main-evaluation queries (`avg_top1_agreement = 1.0`, `avg_topk_overlap = 1.0`). On average, `lb_keogh` prunes more candidates than `lb_kim`, but it has higher lower-bound runtime. `lb_kim` is looser but cheaper. The final interpretation should therefore compare pruning rate, runtime, bound tightness, and `efficiency_score` together. Adding Thai stocks improves dataset robustness and enables cross-market analysis without changing the main algorithms or schemas.
 
 **Actual runtime numbers**: see the freshly regenerated `outputs/method_summary_v1.csv`. Runtime depends on hardware and run date (see `reports/th/06_actual_run_analysis.md` for a 2026-04-18 snapshot with the AMZN case study).
 

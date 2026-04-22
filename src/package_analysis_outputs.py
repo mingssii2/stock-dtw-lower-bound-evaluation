@@ -47,6 +47,23 @@ OPTIONAL_RAW_FILES = [
     Path("data/prices_raw_v1.csv"),
 ]
 
+OPTIONAL_FIGURE_FILES = [
+    Path("reports/figures/fig_runtime_by_method.png"),
+    Path("reports/figures/fig_pruning_by_method.png"),
+    Path("reports/figures/fig_tightness_by_method.png"),
+    Path("reports/figures/fig_efficiency_score.png"),
+    Path("reports/figures/fig_extensions_runtime.png"),
+    Path("reports/figures/fig_query_winners.png"),
+    Path("reports/figures/fig_performance_grid_price_z.png"),
+    Path("reports/figures/fig_performance_grid_ret_1d.png"),
+    Path("reports/figures/fig_speedup_vs_fulldtw.png"),
+]
+
+OPTIONAL_V2_DOC_FILES = [
+    Path("reports/th/08_chart_anomaly_explanation.md"),
+    Path("reports/th/09_v2_timing_methodology.md"),
+]
+
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
@@ -66,6 +83,11 @@ def parse_args() -> argparse.Namespace:
         "--include-raw",
         action="store_true",
         help="Include data/prices_raw_v1.csv. Usually not needed for analysis.",
+    )
+    parser.add_argument(
+        "--include-figures",
+        action="store_true",
+        help="Include PNG figures under reports/figures/ and v2 docs under reports/th/.",
     )
     return parser.parse_args()
 
@@ -114,6 +136,9 @@ def main() -> None:
         included_files.extend(OPTIONAL_EXTENSION_DETAIL_FILES)
     if args.include_raw:
         included_files.extend(OPTIONAL_RAW_FILES)
+    if args.include_figures:
+        included_files.extend(path for path in OPTIONAL_FIGURE_FILES if path.exists())
+        included_files.extend(path for path in OPTIONAL_V2_DOC_FILES if path.exists())
 
     validate_files(included_files)
 

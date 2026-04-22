@@ -37,7 +37,8 @@
 - baseline คือ `full_dtw` (constrained, Sakoe–Chiba radius = 10% ของ window length)
 - lower bounds ที่ใช้คือ `lb_kim` และ `lb_keogh` (cascaded two-way)
 - metric originality หลักคือ `efficiency_score = avg_pruning_rate / max(avg_lb_runtime_ms, 1e-12)`
-- ขนาดทดลอง: 50 queries ต่อกลุ่ม × 6 กลุ่ม (representation × length) = 300 queries
+- ขนาดทดลองของ main run ปัจจุบัน: 500 queries ต่อกลุ่ม × 6 กลุ่ม (representation × length) = 3,000 queries
+- ขนาดทดลองของ appendix extensions: matched subset 50 queries ต่อกลุ่ม × 6 กลุ่ม = 300 queries
 - paper-inspired extensions (analysis-only ไม่ปนกับ main v1): `lb_new` (row-minimum within band), `lb_keogh_ea` (LB_Kim cascade + LB_Keogh early abandoning)
 
 ## ข้อมูลที่ใช้จริง
@@ -67,7 +68,7 @@ TH:
    - ตรวจ invariants เช่น z-score properties, date ordering, no duplicates
 
 3. **Evaluation pipeline** (`src/evaluation_pipeline.py`):
-   - สุ่ม 50 queries ต่อกลุ่ม
+   - ใน main run ปัจจุบัน ประเมิน query windows ที่มีอยู่ทั้งหมดต่อกลุ่ม (`500` ต่อกลุ่ม รวม `3,000` queries) เว้นแต่จะกำหนด CLI query limit เอง
    - สำหรับแต่ละ query: รัน `full_dtw` (baseline), `lb_kim` + DTW-on-residual, `lb_keogh_cascade` + DTW-on-residual
    - apply trivial-match filter
    - คำนวณ top-k results
@@ -76,9 +77,9 @@ TH:
    - เลือก case studies อัตโนมัติเขียนลง `case_study_manifest_v1.csv`
 
 4. **Extensions** (analysis-only):
-   - `src/lb_extension_experiment.py`: รัน `lb_new` ด้วย query ชุดเดียวกัน
-   - `src/lb_keogh_ea_experiment.py`: รัน `lb_keogh_ea`
-   - `src/build_extension_comparison.py`: join main + extensions เป็นตารางเดียว
+   - `src/lb_extension_experiment.py`: รัน `lb_new` บน appendix subset ที่เล็กกว่า
+   - `src/lb_keogh_ea_experiment.py`: รัน `lb_keogh_ea` บน appendix subset ชุดเดียวกัน
+   - `src/build_extension_comparison.py`: align main methods ให้ตรงกับ matched subset เดียวกันก่อน join เปรียบเทียบ
    - `src/runtime_tradeoff_analysis.py`: สร้าง `runtime_tradeoff_summary` และ `query_runtime_winner_counts`
 
 5. **Packaging**: `src/package_analysis_outputs.py` zip ไฟล์ทุกอันสำหรับส่ง analysis team
@@ -91,8 +92,7 @@ TH:
 - `representations`, `window_lengths`
 - `dtw_band_fraction = 0.1` (10% Sakoe–Chiba radius)
 - `top_k = 5`
-- `query_sample_size_per_group = 50`
-- `random_seed` (reproducible query sampling)
+- main evaluation ใช้ query windows ที่มีอยู่ทั้งหมด ส่วน appendix extension scripts ตั้งค่า default เป็น matched subset 50 queries ต่อกลุ่มเพื่อควบคุมเวลาในการรัน
 
 ## โครงสร้างไฟล์หลัก
 
@@ -143,7 +143,7 @@ Extension outputs (appendix-only):
 
 ## สาระสำคัญของผลลัพธ์
 
-ผลลัพธ์ปัจจุบันชี้ว่า lower bounds ให้ผล retrieval ตรงกับ `full_dtw` ในระดับ top-1 และ top-k สำหรับการทดลองทั้งหมด (`max_bound_violation = 0`) โดย `lb_keogh` prune candidate ได้สูงกว่า `lb_kim` โดยเฉลี่ย แต่มีต้นทุน lower-bound computation สูงกว่า ส่วน `lb_kim` มี bound หลวมกว่าแต่คำนวณเร็วกว่า ทำให้การแปลผลควรมองทั้ง pruning rate, runtime, bound tightness และ `efficiency_score` พร้อมกัน การเพิ่มหุ้นไทยทำให้ analysis สามารถพูดเรื่อง robustness ข้ามตลาดได้ โดยไม่เปลี่ยน algorithm หรือ schema หลัก
+ผลลัพธ์ main run ปัจจุบันชี้ว่า lower bounds ให้ผล retrieval ตรงกับ `full_dtw` ในระดับ top-1 และ top-k สำหรับ 3,000 main-evaluation queries (`avg_top1_agreement = 1.0`, `avg_topk_overlap = 1.0`) โดย `lb_keogh` prune candidate ได้สูงกว่า `lb_kim` โดยเฉลี่ย แต่มีต้นทุน lower-bound computation สูงกว่า ส่วน `lb_kim` มี bound หลวมกว่าแต่คำนวณเร็วกว่า ทำให้การแปลผลควรมองทั้ง pruning rate, runtime, bound tightness และ `efficiency_score` พร้อมกัน การเพิ่มหุ้นไทยทำให้ analysis สามารถพูดเรื่อง robustness ข้ามตลาดได้ โดยไม่เปลี่ยน algorithm หรือ schema หลัก
 
 **ตัวเลข runtime จริง**: ดู `outputs/method_summary_v1.csv` ที่ regenerate ล่าสุด เพราะ runtime ขึ้นกับ hardware และวันที่รัน (ดู `reports/th/06_actual_run_analysis.md` สำหรับ snapshot ของ run เมื่อ 2026-04-18 พร้อมตัวอย่าง AMZN)
 

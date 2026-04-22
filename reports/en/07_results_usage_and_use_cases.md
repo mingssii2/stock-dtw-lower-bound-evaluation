@@ -8,7 +8,7 @@ This is the **final documentation** explaining how the results of this project t
 
 From an engineering perspective, this project ships:
 
-1. A **DTW similarity-search engine** that is correctness-checked (300/300 queries: top-1/top-k match `full_dtw`)
+1. A **DTW similarity-search engine** that is correctness-checked on the current main run (3,000/3,000 queries: top-1/top-k match `full_dtw`)
 2. A **benchmark of 5 methods** on the same dataset: `full_dtw`, `lb_kim`, `lb_keogh`, `lb_new`, `lb_keogh_ea`
 3. A **reproducible pipeline** (seed-locked, schema-locked) plus a zip package for the analysis team
 4. A **decision rule** for which LB to use in which situation (see section 4)
@@ -24,7 +24,7 @@ From an engineering perspective, this project ships:
 | `method_summary_v1.csv` | Which method is fast / prunes well per representation × length | `lb_keogh` prunes ~97% on price_z L60 |
 | `query_results_v1.csv` | Per-query detail + distribution/outlier analysis | Can inspect all top-5 results per query |
 | `runtime_tradeoff_summary_v1.csv` | Fastest overall by wall-clock runtime | Separates "prunes a lot" from "actually fast" |
-| `query_runtime_winner_counts_v1.csv` | Which method wins how many of the 50 queries | Confirms averages are not dominated by outliers |
+| `query_runtime_winner_counts_v1.csv` | Which method wins how many of the 500 main-run queries in each group | Confirms averages are not dominated by outliers |
 | `case_study_manifest_v1.csv` | Which queries to highlight in slides | Queries where lb_keogh prunes well and matches full_dtw |
 | `extension_method_comparison_v1.csv` | Appendix: how much the paper extensions improve things | `lb_keogh_ea` ~4× faster than `lb_keogh` on price_z L40/L60 |
 | `windows_v1.csv` | Enables plotting the actual series of a window | Use `series_json` to draw query vs candidate |

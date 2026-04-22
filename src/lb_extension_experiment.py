@@ -27,6 +27,8 @@ from evaluation_pipeline import (
     constrained_dtw_batch,
     constrained_dtw_distance,
     eligible_candidate_mask,
+    lb_keogh_cascade_batch,
+    lb_kim_batch,
     load_config,
     load_template_columns,
     load_windows,
@@ -34,6 +36,7 @@ from evaluation_pipeline import (
     topk_order,
     validate_windows_against_config,
 )
+from timing_utils import TIMING_REPEATS, time_median_ms, warm_up_kernels
 
 
 QUERY_OUTPUT = "lb_new_query_results_v1.csv"
@@ -186,30 +189,18 @@ def make_row(
     }
 
 
-def evaluate_lb_new(
+def _run_lb_new_dtw_loop(
+    bounds: np.ndarray,
     query_values: np.ndarray,
     eligible_arrays: np.ndarray,
-    eligible_rows: pd.DataFrame,
-    baseline: QueryBaseline,
     radius: int,
     top_k: int,
-) -> tuple[pd.Series, float, int, int, float, float, float, list[str], float, float]:
-    total_start = time.perf_counter()
-    lb_start = time.perf_counter()
-    bounds = lb_new_cascade_batch(query_values, eligible_arrays, radius)
-    lb_runtime_ms = (time.perf_counter() - lb_start) * 1000.0
-
-    max_violation = float(np.max(bounds - baseline.full_distances))
-    if max_violation > 1e-8:
-        raise ValueError(f"LB_New bound exceeded constrained DTW by {max_violation}")
-
+) -> tuple[list[float], list[int], list[int]]:
     order = np.argsort(bounds, kind="mergesort")
     best_distances: list[float] = []
     best_indices: list[int] = []
     evaluated_indices: list[int] = []
     cutoff = float("inf")
-
-    dtw_start = time.perf_counter()
     for candidate_pos in order:
         if len(best_distances) >= top_k and bounds[candidate_pos] > cutoff:
             break
@@ -217,7 +208,6 @@ def evaluate_lb_new(
         evaluated_indices.append(int(candidate_pos))
         if not np.isfinite(distance):
             continue
-
         best_distances.append(float(distance))
         best_indices.append(int(candidate_pos))
         best_order = np.argsort(np.asarray(best_distances), kind="mergesort")
@@ -227,9 +217,29 @@ def evaluate_lb_new(
         best_indices = [best_indices[i] for i in best_order]
         if len(best_distances) >= top_k:
             cutoff = best_distances[-1]
+    return best_distances, best_indices, evaluated_indices
 
-    dtw_runtime_ms = (time.perf_counter() - dtw_start) * 1000.0
-    runtime_ms = (time.perf_counter() - total_start) * 1000.0
+
+def evaluate_lb_new(
+    query_values: np.ndarray,
+    eligible_arrays: np.ndarray,
+    eligible_rows: pd.DataFrame,
+    baseline: QueryBaseline,
+    radius: int,
+    top_k: int,
+) -> tuple[pd.Series, float, int, int, float, float, float, list[str], float, float]:
+    bounds, lb_runtime_ms = time_median_ms(
+        lambda: lb_new_cascade_batch(query_values, eligible_arrays, radius)
+    )
+
+    max_violation = float(np.max(bounds - baseline.full_distances))
+    if max_violation > 1e-8:
+        raise ValueError(f"LB_New bound exceeded constrained DTW by {max_violation}")
+
+    (best_distances, best_indices, evaluated_indices), dtw_runtime_ms = time_median_ms(
+        lambda: _run_lb_new_dtw_loop(bounds, query_values, eligible_arrays, radius, top_k)
+    )
+    runtime_ms = lb_runtime_ms + dtw_runtime_ms
     if not best_indices:
         raise ValueError("LB_New evaluated no candidate distances")
 
@@ -399,6 +409,17 @@ def run(args: argparse.Namespace) -> dict[str, Path]:
     windows_columns = load_template_columns(root, WINDOWS_TEMPLATE)
     windows = load_windows(input_dir, windows_columns)
     validate_windows_against_config(windows, config)
+
+    warm_up_kernels(
+        window_lengths=config.window_lengths,
+        radius_frac=args.keogh_radius_frac,
+        constrained_dtw_batch=constrained_dtw_batch,
+        constrained_dtw_distance=constrained_dtw_distance,
+        lb_kim_batch=lb_kim_batch,
+        lb_keogh_cascade_batch=lb_keogh_cascade_batch,
+        lb_new_cascade_batch=lb_new_cascade_batch,
+    )
+    print(f"Numba kernels warmed up. Per-query timing uses median over {TIMING_REPEATS} repeats.")
 
     records: list[dict[str, Any]] = []
     next_query_id = 1

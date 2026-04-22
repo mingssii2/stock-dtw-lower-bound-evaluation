@@ -25,6 +25,8 @@ try:
 except ImportError as exc:  # pragma: no cover
     raise RuntimeError("numba is required. Install with: pip install -r requirements.txt") from exc
 
+from timing_utils import TIMING_REPEATS, time_median_ms, warm_up_kernels
+
 
 WINDOWS_TEMPLATE = "windows_template.csv"
 QUERY_RESULTS_TEMPLATE = "query_results_template.csv"
@@ -417,32 +419,26 @@ def make_result_row(
     }
 
 
-def evaluate_lower_bound(
-    method: str,
+def _run_lb_bounds(method: str, query_values: np.ndarray, eligible_arrays: np.ndarray, radius: int) -> np.ndarray:
+    if method == "lb_kim":
+        return lb_kim_batch(query_values, eligible_arrays)
+    if method == "lb_keogh":
+        return lb_keogh_cascade_batch(query_values, eligible_arrays, radius)
+    raise ValueError(f"Unsupported lower-bound method: {method}")
+
+
+def _run_lb_dtw_loop(
+    bounds: np.ndarray,
     query_values: np.ndarray,
     eligible_arrays: np.ndarray,
-    eligible_rows: pd.DataFrame,
-    baseline: QueryBaseline,
     radius: int,
     top_k: int,
-) -> tuple[pd.Series, float, int, int, float, float, float, list[str], float]:
-    total_start = time.perf_counter()
-    lb_start = time.perf_counter()
-    if method == "lb_kim":
-        bounds = lb_kim_batch(query_values, eligible_arrays)
-    elif method == "lb_keogh":
-        bounds = lb_keogh_cascade_batch(query_values, eligible_arrays, radius)
-    else:
-        raise ValueError(f"Unsupported lower-bound method: {method}")
-    lb_runtime_ms = (time.perf_counter() - lb_start) * 1000.0
-
+) -> tuple[list[float], list[int], list[int]]:
     order = np.argsort(bounds, kind="mergesort")
     best_distances: list[float] = []
     best_indices: list[int] = []
     evaluated_indices: list[int] = []
     cutoff = float("inf")
-
-    dtw_start = time.perf_counter()
     for candidate_pos in order:
         if len(best_distances) >= top_k and bounds[candidate_pos] > cutoff:
             break
@@ -450,7 +446,6 @@ def evaluate_lower_bound(
         evaluated_indices.append(int(candidate_pos))
         if not np.isfinite(distance):
             continue
-
         best_distances.append(float(distance))
         best_indices.append(int(candidate_pos))
         best_order = np.argsort(np.asarray(best_distances), kind="mergesort")
@@ -460,9 +455,26 @@ def evaluate_lower_bound(
         best_indices = [best_indices[i] for i in best_order]
         if len(best_distances) >= top_k:
             cutoff = best_distances[-1]
+    return best_distances, best_indices, evaluated_indices
 
-    dtw_runtime_ms = (time.perf_counter() - dtw_start) * 1000.0
-    runtime_ms = (time.perf_counter() - total_start) * 1000.0
+
+def evaluate_lower_bound(
+    method: str,
+    query_values: np.ndarray,
+    eligible_arrays: np.ndarray,
+    eligible_rows: pd.DataFrame,
+    baseline: QueryBaseline,
+    radius: int,
+    top_k: int,
+) -> tuple[pd.Series, float, int, int, float, float, float, list[str], float]:
+    bounds, lb_runtime_ms = time_median_ms(
+        lambda: _run_lb_bounds(method, query_values, eligible_arrays, radius)
+    )
+
+    (best_distances, best_indices, evaluated_indices), dtw_runtime_ms = time_median_ms(
+        lambda: _run_lb_dtw_loop(bounds, query_values, eligible_arrays, radius, top_k)
+    )
+    runtime_ms = lb_runtime_ms + dtw_runtime_ms
     if not best_indices:
         raise ValueError(f"{method} evaluated no candidate distances")
 
@@ -519,9 +531,9 @@ def evaluate_group(
         n_candidates_total = len(eligible_rows)
         k_eff = min(top_k, n_candidates_total)
 
-        start = time.perf_counter()
-        full_distances = constrained_dtw_batch(query_values, eligible_arrays, radius)
-        runtime_ms = (time.perf_counter() - start) * 1000.0
+        full_distances, runtime_ms = time_median_ms(
+            lambda: constrained_dtw_batch(query_values, eligible_arrays, radius)
+        )
         full_top_order = topk_order(full_distances, top_k)
         best_pos = int(full_top_order[0])
         best_row = eligible_rows.iloc[best_pos]
@@ -829,6 +841,17 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Path]:
 
     windows = load_windows(input_dir, template_columns["windows"])
     validate_windows_against_config(windows, config)
+
+    warm_up_kernels(
+        window_lengths=config.window_lengths,
+        radius_frac=args.keogh_radius_frac,
+        constrained_dtw_batch=constrained_dtw_batch,
+        constrained_dtw_distance=constrained_dtw_distance,
+        lb_kim_batch=lb_kim_batch,
+        lb_keogh_cascade_batch=lb_keogh_cascade_batch,
+    )
+    print(f"Numba kernels warmed up. Per-query timing uses median over {TIMING_REPEATS} repeats.")
+
     query_results = evaluate_all(
         windows=windows,
         config=config,

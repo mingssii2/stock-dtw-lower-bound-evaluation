@@ -25,6 +25,8 @@ from evaluation_pipeline import (
     constrained_dtw_batch,
     constrained_dtw_distance,
     eligible_candidate_mask,
+    lb_keogh_cascade_batch,
+    lb_kim_batch,
     load_config,
     load_template_columns,
     load_windows,
@@ -32,6 +34,7 @@ from evaluation_pipeline import (
     topk_order,
     validate_windows_against_config,
 )
+from timing_utils import TIMING_REPEATS, time_median_ms, warm_up_kernels
 
 
 QUERY_OUTPUT = "lb_keogh_ea_query_results_v1.csv"
@@ -302,17 +305,20 @@ def evaluate_group(
         baseline_topk_ids = [str(eligible_rows.iloc[i]["window_id"]) for i in full_top_order]
         baseline_best_id = baseline_topk_ids[0]
 
-        start = time.perf_counter()
         (
-            best_indices,
-            best_distances,
-            pruned_by_kim,
-            pruned_by_keogh,
-            dtw_evaluated,
-            forward_points,
-            reverse_points,
-        ) = lb_keogh_ea_search(query_values, eligible_arrays, radius, top_k)
-        runtime_ms = (time.perf_counter() - start) * 1000.0
+            (
+                best_indices,
+                best_distances,
+                pruned_by_kim,
+                pruned_by_keogh,
+                dtw_evaluated,
+                forward_points,
+                reverse_points,
+            ),
+            runtime_ms,
+        ) = time_median_ms(
+            lambda: lb_keogh_ea_search(query_values, eligible_arrays, radius, top_k)
+        )
 
         valid_best = [int(index) for index in best_indices if int(index) >= 0]
         if not valid_best:
@@ -416,6 +422,17 @@ def run(args: argparse.Namespace) -> dict[str, Path]:
     windows_columns = load_template_columns(root, WINDOWS_TEMPLATE)
     windows = load_windows(input_dir, windows_columns)
     validate_windows_against_config(windows, config)
+
+    warm_up_kernels(
+        window_lengths=config.window_lengths,
+        radius_frac=args.keogh_radius_frac,
+        constrained_dtw_batch=constrained_dtw_batch,
+        constrained_dtw_distance=constrained_dtw_distance,
+        lb_kim_batch=lb_kim_batch,
+        lb_keogh_cascade_batch=lb_keogh_cascade_batch,
+        lb_keogh_ea_search=lb_keogh_ea_search,
+    )
+    print(f"Numba kernels warmed up. Per-query timing uses median over {TIMING_REPEATS} repeats.")
 
     records: list[dict[str, Any]] = []
     next_query_id = 1
